@@ -2,6 +2,7 @@ package link
 
 import (
 	"context"
+	"fmt"
 	"url-shortener/internal/model"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -14,7 +15,7 @@ func get(ctx context.Context, pool *pgxpool.Pool, query string, searchValue stri
 		Scan(&result.ID, &result.LongURL, &result.ShortCode, &result.CreatedAt)
 
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("cannot get link: %w", err)
 	}
 
 	return result, nil

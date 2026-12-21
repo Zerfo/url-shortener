@@ -2,6 +2,7 @@ package link
 
 import (
 	"context"
+	"fmt"
 	"url-shortener/internal/model"
 )
 
@@ -18,7 +19,7 @@ func (r *Repository) Create(ctx context.Context, longURL string, shortCode strin
 		QueryRow(ctx, createQuery, longURL, shortCode).
 		Scan(&result.ID, &result.LongURL, &result.ShortCode, &result.CreatedAt)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("cannot create link: %w", err)
 	}
 
 	return result, nil
