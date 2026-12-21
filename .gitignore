@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.migrations.example
 
 # Go build and test artifacts
 /bin/
