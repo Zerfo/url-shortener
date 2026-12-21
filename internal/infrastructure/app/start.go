@@ -28,5 +28,6 @@ func Start(ctx context.Context, log zerolog.Logger) (err error) {
 	log.Debug().Msg("Database connection successful")
 
 	log.Info().Msg("Application started")
+
 	return nil
 }

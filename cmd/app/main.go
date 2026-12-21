@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-
 	"url-shortener/internal/config"
 	"url-shortener/internal/infrastructure/app"
 	"url-shortener/internal/infrastructure/logger"
