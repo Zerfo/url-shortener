@@ -1,4 +1,6 @@
-.PHONY: run deps build test vet fmt tidy check
+.PHONY: run deps build test vet fmt tidy check migrate-status migrate-up migrate-down migrate-validate migrate-create
+
+MIGRATE_ENV := -env .env.migrations
 
 run:
 	go run ./cmd/app
@@ -22,3 +24,19 @@ tidy:
 	go mod tidy
 
 check: vet test
+
+migrate-status:
+	goose $(MIGRATE_ENV) status
+
+migrate-up:
+	goose $(MIGRATE_ENV) up
+
+migrate-down:
+	goose $(MIGRATE_ENV) down
+
+migrate-validate:
+	goose $(MIGRATE_ENV) validate
+
+migrate-create:
+	@$(if $(strip $(name)),,$(error "name is required: make migrate-create name=<migration_name>"))
+	goose $(MIGRATE_ENV) -s create $(name) sql
