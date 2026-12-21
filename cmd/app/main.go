@@ -15,7 +15,7 @@ import (
 )
 
 func main() {
-	log := logger.New()
+	log := logger.Initialize()
 	if err := run(log); err != nil {
 		log.Fatal().Err(err).Msg("Failed to run application")
 	}
