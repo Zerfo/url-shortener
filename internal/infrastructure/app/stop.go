@@ -1,8 +1,12 @@
 package app
 
-import "github.com/rs/zerolog"
+import (
+	"context"
 
-func Stop(log zerolog.Logger) {
+	"github.com/rs/zerolog"
+)
+
+func Stop(ctx context.Context, log zerolog.Logger) {
 	log.Debug().Msg("Stopping application")
 	log.Info().Msg("Application stopped")
 }

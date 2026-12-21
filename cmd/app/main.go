@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/signal"
@@ -22,17 +23,19 @@ func main() {
 }
 
 func run(log zerolog.Logger) error {
+	ctx := context.Background()
+
 	_ = godotenv.Load()
 	if err := config.AssertEnvs(); err != nil {
 		return fmt.Errorf("validate configuration: %w", err)
 	}
 
-	if err := app.Initialize(log); err != nil {
+	if err := app.Initialize(ctx, log); err != nil {
 		return fmt.Errorf("initialize application: %w", err)
 	}
-	defer app.Stop(log)
+	defer app.Stop(ctx, log)
 
-	if err := app.Start(log); err != nil {
+	if err := app.Start(ctx, log); err != nil {
 		return fmt.Errorf("start application: %w", err)
 	}
 
