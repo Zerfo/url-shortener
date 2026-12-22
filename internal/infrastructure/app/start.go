@@ -20,15 +20,27 @@ func Start(ctx context.Context, log zerolog.Logger) (err error) {
 	if err != nil {
 		return fmt.Errorf("ping master pool: %w", err)
 	}
+	log.Debug().Msg("PostgreSQL master connection successful")
 
 	postgresSlaveCtx, cancelPostgresSlaveCtx := context.WithTimeout(ctx, 2*time.Second)
 	defer cancelPostgresSlaveCtx()
 
 	err = postgres.Ping(postgresSlaveCtx, postgres.SlavePool)
 	if err != nil {
-		return fmt.Errorf("ping slave pool: %w", err)
+		if postgres.IsUnavailable(err) {
+			log.
+				Warn().
+				Err(err).
+				Str("component", "postgres").
+				Str("role", "slave").
+				Str("operation", "ping").
+				Msg("PostgreSQL slave unavailable")
+		} else {
+			return fmt.Errorf("ping slave pool: %w", err)
+		}
+	} else {
+		log.Debug().Msg("PostgreSQL slave connection successful")
 	}
-	log.Debug().Msg("Database connection successful")
 
 	log.Info().Msg("Application started")
 
