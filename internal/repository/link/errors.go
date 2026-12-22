@@ -31,5 +31,5 @@ func shouldFallback(err error) bool {
 		pgconn.Timeout(err) ||
 		errors.Is(err, io.EOF) ||
 		errors.Is(err, io.ErrUnexpectedEOF) ||
-		isConnectionRefused(err)
+		isConnectionFailure(err)
 }

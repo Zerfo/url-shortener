@@ -6,6 +6,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func isConnectionRefused(err error) bool {
+func isConnectionFailure(err error) bool {
 	return errors.Is(err, windows.WSAECONNREFUSED)
 }

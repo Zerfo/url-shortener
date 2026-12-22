@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestIsConnectionRefused(t *testing.T) {
+func TestIsConnectionFailure(t *testing.T) {
 	tests := []struct {
 		name string
 		err  error
@@ -25,7 +25,7 @@ func TestIsConnectionRefused(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result := isConnectionRefused(test.err)
+			result := isConnectionFailure(test.err)
 
 			if result != test.want {
 				t.Errorf("isConnectionRefused(%v) = %v, want %v", test.err, result, test.want)
