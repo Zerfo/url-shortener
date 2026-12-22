@@ -7,14 +7,20 @@ import (
 	"os"
 	"strconv"
 	"url-shortener/internal/config"
+	"url-shortener/internal/infrastructure/grpc_server/interceptor"
 
 	"github.com/rs/zerolog"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
 
-func New() *grpc.Server {
-	server := grpc.NewServer()
+func New(log zerolog.Logger) *grpc.Server {
+	server := grpc.NewServer(
+		grpc.ChainUnaryInterceptor(
+			interceptor.Logging(log),
+			interceptor.Recovery(log),
+		),
+	)
 	reflection.Register(server)
 
 	return server

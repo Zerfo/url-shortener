@@ -22,7 +22,7 @@ func Initialize(ctx context.Context, log zerolog.Logger) (err error) {
 	}
 
 	log.Debug().Msg("Initializing gRPC server")
-	server = grpc_server.New()
+	server = grpc_server.New(log)
 
 	log.Debug().Msg("Registering gRPC handlers")
 	registerGRPCHandlers(server)
