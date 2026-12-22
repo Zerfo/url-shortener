@@ -15,8 +15,14 @@ func TestIsConnectionFailure(t *testing.T) {
 		want bool
 	}{
 		{"nil_error", nil, false},
+
 		{"connection_refused", connectionRefusedErr, true},
 		{"wrapped_connection_refused", fmt.Errorf("%w", connectionRefusedErr), true},
+		{"connection_reset", connectionResetErr, true},
+		{"wrapped_connection_reset", fmt.Errorf("%w", connectionResetErr), true},
+		{"connection_aborted", connectionAbortedErr, true},
+		{"wrapped_connection_aborted", fmt.Errorf("%w", connectionAbortedErr), true},
+
 		{"unknown_error", errors.New("unknown error"), false},
 		{"context_canceled", context.Canceled, false},
 		{"deadline_exceeded", context.DeadlineExceeded, false},
