@@ -54,6 +54,13 @@ func TestShouldFallback(t *testing.T) {
 
 		{"connection_refused", connectionRefusedErr, true},
 		{"wrapped_connection_refused", fmt.Errorf("%w", connectionRefusedErr), true},
+
+		{"tcp_connection_refused", newTCPError(t, "dial", "connect", connectionRefusedErr), true},
+		{"wrapped_tcp_connection_refused", fmt.Errorf("%w", newTCPError(t, "dial", "connect", connectionRefusedErr)), true},
+		{"tcp_connection_reset", newTCPError(t, "read", "read", connectionResetErr), true},
+		{"wrapped_tcp_connection_reset", fmt.Errorf("%w", newTCPError(t, "read", "read", connectionResetErr)), true},
+		{"tcp_connection_aborted", newTCPError(t, "write", "write", connectionAbortedErr), true},
+		{"wrapped_tcp_connection_aborted", fmt.Errorf("%w", newTCPError(t, "write", "write", connectionAbortedErr)), true},
 	}
 
 	for _, test := range tests {
