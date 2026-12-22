@@ -1,4 +1,4 @@
-.PHONY: run deps build test vet fmt tidy check migrate-status migrate-up migrate-down migrate-validate migrate-create
+.PHONY: run deps build test vet fmt tidy check generate migrate-status migrate-up migrate-down migrate-validate migrate-create
 
 MIGRATE_ENV := -env .env.migrations
 
@@ -24,6 +24,14 @@ tidy:
 	go mod tidy
 
 check: vet test
+
+generate:
+	protoc -I api \
+		--go_out=. \
+		--go_opt=module=url-shortener \
+		--go-grpc_out=. \
+		--go-grpc_opt=module=url-shortener \
+		api/url_shortener.proto
 
 migrate-status:
 	goose $(MIGRATE_ENV) status
