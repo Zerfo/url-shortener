@@ -34,19 +34,30 @@ func run(log zerolog.Logger) error {
 	}
 	defer app.Stop(ctx, log)
 
-	if err := app.Start(ctx, log); err != nil {
+	errCh, err := app.Start(ctx, log)
+	if err != nil {
 		return fmt.Errorf("start application: %w", err)
 	}
 
-	sig := waitForShutdown()
-	log.Info().Str("signal", sig.String()).Msg("Shutdown signal received")
-	return nil
+	err = waitForShutdown(errCh, log)
+
+	return err
 }
 
-func waitForShutdown() os.Signal {
+func waitForShutdown(errCh <-chan error, log zerolog.Logger) error {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(quit)
 
-	return <-quit
+	select {
+	case err := <-errCh:
+		if err != nil {
+			return fmt.Errorf("grpc server stopped: %w", err)
+		}
+
+		return nil
+	case sig := <-quit:
+		log.Info().Str("signal", sig.String()).Msg("Shutdown signal received")
+		return nil
+	}
 }

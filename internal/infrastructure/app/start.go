@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 	"time"
+	"url-shortener/internal/infrastructure/grpc_server"
 	postgres "url-shortener/internal/infrastructure/postgres"
 
 	"github.com/rs/zerolog"
 )
 
-func Start(ctx context.Context, log zerolog.Logger) (err error) {
+func Start(ctx context.Context, log zerolog.Logger) (errCh chan error, err error) {
 	log.Debug().Msg("Starting application")
 
 	log.Debug().Msg("Checking database connection")
@@ -18,7 +19,7 @@ func Start(ctx context.Context, log zerolog.Logger) (err error) {
 
 	err = postgres.Ping(postgresMasterCtx, postgres.MasterPool)
 	if err != nil {
-		return fmt.Errorf("ping master pool: %w", err)
+		return nil, fmt.Errorf("ping master pool: %w", err)
 	}
 	log.Debug().Msg("PostgreSQL master connection successful")
 
@@ -36,13 +37,18 @@ func Start(ctx context.Context, log zerolog.Logger) (err error) {
 				Str("operation", "ping").
 				Msg("PostgreSQL slave unavailable")
 		} else {
-			return fmt.Errorf("ping slave pool: %w", err)
+			return nil, fmt.Errorf("ping slave pool: %w", err)
 		}
 	} else {
 		log.Debug().Msg("PostgreSQL slave connection successful")
 	}
 
+	errCh, err = grpc_server.Start(server, log)
+	if err != nil {
+		return nil, fmt.Errorf("start grpc server: %w", err)
+	}
+
 	log.Info().Msg("Application started")
 
-	return nil
+	return errCh, nil
 }
