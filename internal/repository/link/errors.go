@@ -3,8 +3,8 @@ package link
 import (
 	"context"
 	"errors"
-	"io"
-	"net"
+
+	"url-shortener/internal/infrastructure/network"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -21,15 +21,9 @@ func shouldFallback(err error) bool {
 		return false
 	}
 
-	if netErr, ok := errors.AsType[net.Error](err); ok && netErr.Timeout() {
-		return true
-	}
-
 	return errors.Is(err, pgx.ErrNoRows) ||
 		errors.Is(err, context.DeadlineExceeded) ||
 		errors.Is(err, pgconn.ErrConnClosed) ||
 		pgconn.Timeout(err) ||
-		errors.Is(err, io.EOF) ||
-		errors.Is(err, io.ErrUnexpectedEOF) ||
-		isConnectionFailure(err)
+		network.IsConnectionFailure(err)
 }
