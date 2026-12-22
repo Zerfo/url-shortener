@@ -3,11 +3,9 @@ package link
 import (
 	"context"
 	"errors"
-
-	"url-shortener/internal/infrastructure/network"
+	"url-shortener/internal/infrastructure/postgres"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 var (
@@ -21,9 +19,5 @@ func shouldFallback(err error) bool {
 		return false
 	}
 
-	return errors.Is(err, pgx.ErrNoRows) ||
-		errors.Is(err, context.DeadlineExceeded) ||
-		errors.Is(err, pgconn.ErrConnClosed) ||
-		pgconn.Timeout(err) ||
-		network.IsConnectionFailure(err)
+	return errors.Is(err, pgx.ErrNoRows) || postgres.IsUnavailable(err)
 }
