@@ -1,4 +1,4 @@
-.PHONY: run deps build test vet fmt tidy check generate migrate-status migrate-up migrate-down migrate-validate migrate-create
+.PHONY: run deps build test test-cover vet fmt tidy check generate migrate-status migrate-up migrate-down migrate-validate migrate-create
 
 MIGRATE_ENV := -env .env.migrations
 
@@ -13,6 +13,9 @@ build:
 
 test:
 	go test -count=1 ./...
+
+test-cover:
+	go test -count=1 -cover ./...
 
 vet:
 	go vet ./...
