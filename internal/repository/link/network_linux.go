@@ -1,11 +1,11 @@
 package link
 
 import (
-	"golang.org/x/sys/unix"
+	"errors"
 )
 
-const (
-	connectionRefusedErr = unix.ECONNREFUSED
-	connectionResetErr   = unix.ECONNRESET
-	connectionAbortedErr = unix.ECONNABORTED
-)
+func isConnectionFailure(err error) bool {
+	return errors.Is(err, unix.ECONNREFUSED) ||
+		errors.Is(err, unix.ECONNRESET) ||
+		errors.Is(err, unix.ECONNABORTED)
+}
