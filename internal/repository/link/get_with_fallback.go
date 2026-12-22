@@ -18,7 +18,7 @@ func (r *Repository) getWithFallback(ctx context.Context, query string, searchVa
 		return nil, ctx.Err()
 	}
 
-	if errors.Is(slaveErr, pgx.ErrNoRows) {
+	if shouldFallback(slaveErr) {
 		masterResult, masterErr := get(ctx, r.master, query, searchValue)
 		if masterErr == nil {
 			return masterResult, nil
