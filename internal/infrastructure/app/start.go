@@ -13,15 +13,18 @@ func Start(ctx context.Context, log zerolog.Logger) (err error) {
 	log.Debug().Msg("Starting application")
 
 	log.Debug().Msg("Checking database connection")
-	postgresCtx, cancelPostgresCtx := context.WithTimeout(ctx, 5*time.Second)
-	defer cancelPostgresCtx()
+	postgresMasterCtx, cancelPostgresMasterCtx := context.WithTimeout(ctx, 5*time.Second)
+	defer cancelPostgresMasterCtx()
 
-	err = postgres.Ping(postgresCtx, postgres.MasterPool)
+	err = postgres.Ping(postgresMasterCtx, postgres.MasterPool)
 	if err != nil {
 		return fmt.Errorf("ping master pool: %w", err)
 	}
 
-	err = postgres.Ping(postgresCtx, postgres.SlavePool)
+	postgresSlaveCtx, cancelPostgresSlaveCtx := context.WithTimeout(ctx, 2*time.Second)
+	defer cancelPostgresSlaveCtx()
+
+	err = postgres.Ping(postgresSlaveCtx, postgres.SlavePool)
 	if err != nil {
 		return fmt.Errorf("ping slave pool: %w", err)
 	}
