@@ -1,0 +1,33 @@
+syntax = "proto3";
+package url_shortener.v1;
+
+option go_package = "url-shortener/gen/urlshortener/v1;urlshortenerv1";
+
+import "google/protobuf/timestamp.proto";
+
+// SERVICE -------------------------------------------------------------------------------------------------------------
+service URLShortener {
+  rpc Create(CreateRequest) returns (Link);
+  rpc GetByShortCode(GetByShortCodeRequest) returns (Link);
+  rpc GetByLongURL(GetByLongURLRequest) returns (Link);
+}
+
+// MODEL   -------------------------------------------------------------------------------------------------------------
+message Link {
+  int64 id = 1;
+  string long_url = 2;
+  string short_code = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message CreateRequest {
+  string long_url = 1;
+}
+
+message GetByShortCodeRequest {
+  string short_code = 1;
+}
+
+message GetByLongURLRequest {
+  string long_url = 1;
+}
