@@ -7,5 +7,7 @@ import (
 )
 
 func isConnectionFailure(err error) bool {
-	return errors.Is(err, windows.WSAECONNREFUSED)
+	return errors.Is(err, windows.WSAECONNREFUSED) ||
+		errors.Is(err, windows.WSAECONNRESET) ||
+		errors.Is(err, windows.WSAECONNABORTED)
 }
