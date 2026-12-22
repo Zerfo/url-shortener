@@ -7,9 +7,9 @@ import (
 )
 
 const (
-	EnvEnvironment  = "ENVIRONMENT"
-	EnvSQLDSNMaster = "SQL_DSN_MASTER"
-	EnvSQLDSNSlave  = "SQL_DSN_SLAVE"
+	EnvEnvironment      = "ENVIRONMENT"
+	EnvSQLDSNMaster     = "SQL_DSN_MASTER"
+	EnvSQLDSNSlave      = "SQL_DSN_SLAVE"
 )
 
 func AssertEnvs() (err error) {
