@@ -1,4 +1,4 @@
-package link
+package network
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestIsConnectionFailure(t *testing.T) {
+func TestIsConnectionSyscallError(t *testing.T) {
 	tests := []struct {
 		name string
 		err  error
@@ -38,10 +38,10 @@ func TestIsConnectionFailure(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result := isConnectionFailure(test.err)
+			result := isConnectionSyscallError(test.err)
 
 			if result != test.want {
-				t.Errorf("isConnectionRefused(%v) = %v, want %v", test.err, result, test.want)
+				t.Errorf("isConnectionSyscallError(%v) = %v, want %v", test.err, result, test.want)
 			}
 		})
 	}
