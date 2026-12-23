@@ -2,18 +2,14 @@ package app
 
 import (
 	pb "url-shortener/gen/urlshortener/v1"
-	linkhandler "url-shortener/internal/handler/grpc/link"
-	"url-shortener/internal/infrastructure/postgres"
-	linkrepo "url-shortener/internal/repository/link"
+	linkGRPCHandler "url-shortener/internal/handler/grpc/link"
 	linkservice "url-shortener/internal/service/link"
 
 	"google.golang.org/grpc"
 )
 
-func registerGRPCHandlers(r grpc.ServiceRegistrar) {
-	repo := linkrepo.New(postgres.MasterPool, postgres.SlavePool)
-	service := linkservice.New(repo)
-	handler := linkhandler.New(service)
+func registerGRPCHandlers(server grpc.ServiceRegistrar, service *linkservice.Service) {
+	handler := linkGRPCHandler.New(service)
 
-	pb.RegisterURLShortenerServer(r, handler)
+	pb.RegisterURLShortenerServer(server, handler)
 }

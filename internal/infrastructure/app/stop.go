@@ -15,7 +15,7 @@ func Stop(ctx context.Context, log zerolog.Logger) {
 	ctxStop, ctxStopCancel := context.WithTimeout(ctx, 10*time.Second)
 	defer ctxStopCancel()
 
-	err := grpc_server.Stop(ctxStop, server)
+	err := grpc_server.Stop(ctxStop, serverGRPC)
 	if err != nil {
 		log.Warn().Err(err).Msg("GRPC server was stopped with error")
 	} else {

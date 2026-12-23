@@ -43,7 +43,7 @@ func Start(ctx context.Context, log zerolog.Logger) (errCh chan error, err error
 		log.Debug().Msg("PostgreSQL slave connection successful")
 	}
 
-	errCh, err = grpc_server.Start(server, log)
+	errCh, err = grpc_server.Start(serverGRPC, log)
 	if err != nil {
 		return nil, fmt.Errorf("start grpc server: %w", err)
 	}
