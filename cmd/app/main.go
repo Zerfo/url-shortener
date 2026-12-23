@@ -34,25 +34,31 @@ func run(log zerolog.Logger) error {
 	}
 	defer app.Stop(ctx, log)
 
-	errCh, err := app.Start(ctx, log)
+	errChGRPC, errChHTTP, err := app.Start(ctx, log)
 	if err != nil {
 		return fmt.Errorf("start application: %w", err)
 	}
 
-	err = waitForShutdown(errCh, log)
+	err = waitForShutdown(errChGRPC, errChHTTP, log)
 
 	return err
 }
 
-func waitForShutdown(errCh <-chan error, log zerolog.Logger) error {
+func waitForShutdown(errChGRPC <-chan error, errChHTTP <-chan error, log zerolog.Logger) error {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(quit)
 
 	select {
-	case err := <-errCh:
+	case err := <-errChGRPC:
 		if err != nil {
 			return fmt.Errorf("grpc server stopped: %w", err)
+		}
+
+		return nil
+	case err := <-errChHTTP:
+		if err != nil {
+			return fmt.Errorf("http server stopped: %w", err)
 		}
 
 		return nil
