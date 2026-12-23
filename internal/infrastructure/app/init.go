@@ -3,7 +3,9 @@ package app
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"url-shortener/internal/infrastructure/grpc_server"
+	"url-shortener/internal/infrastructure/http_server"
 	postgres "url-shortener/internal/infrastructure/postgres"
 	linkrepo "url-shortener/internal/repository/link"
 	linkservice "url-shortener/internal/service/link"
@@ -13,6 +15,7 @@ import (
 )
 
 var serverGRPC *grpc.Server
+var serverHTTP *http.Server
 
 func Initialize(ctx context.Context, log zerolog.Logger) (err error) {
 	log.Debug().Msg("Initializing application")
@@ -31,6 +34,13 @@ func Initialize(ctx context.Context, log zerolog.Logger) (err error) {
 
 	log.Debug().Msg("Registering gRPC handlers")
 	registerGRPCHandlers(serverGRPC, service)
+
+	log.Debug().Msg("Registering http handlers")
+	router := http.NewServeMux()
+	registerHTTPHandlers(router, service)
+
+	log.Debug().Msg("Initializing http server")
+	serverHTTP = http_server.New(router)
 
 	log.Debug().Msg("Application initialized")
 
